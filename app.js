@@ -28,7 +28,7 @@ function draw() {
 }
 form.onsubmit = (e) => {
   e.preventDefault();
-  const name = form.elements.item.value.trim();
+  const name = form.elements.namedItem("item").value.trim();
   if (name) {
     items.push({ name, done: false });
     form.reset();
