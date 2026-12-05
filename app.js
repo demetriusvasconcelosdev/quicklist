@@ -1,10 +1,13 @@
+import { shopping } from "./src/application/shopping.mjs";
+import { browserStore } from "./src/infrastructure/storage.mjs";
+import { purchased } from "./src/domain/groceries.mjs";
 const form = document.querySelector("form"),
   list = document.querySelector("section");
-const items = JSON.parse(localStorage.quicklist || "[]");
+const cart = shopping(browserStore(localStorage));
 function draw() {
-  localStorage.quicklist = JSON.stringify(items);
+  const items = cart.items;
   document.querySelector("output").textContent =
-    items.filter((i) => i.done).length + " de " + items.length + " comprados";
+    purchased(items) + " de " + items.length + " comprados";
   list.replaceChildren(
     ...items.map((item, i) => {
       const row = document.createElement("article");
@@ -14,12 +17,12 @@ function draw() {
       const check = row.querySelector("input");
       check.checked = item.done;
       check.onchange = () => {
-        item.done = check.checked;
+        cart.toggle(i);
         draw();
       };
       row.querySelector("label").append(item.name);
       row.querySelector("button").onclick = () => {
-        items.splice(i, 1);
+        cart.remove(i);
         draw();
       };
       return row;
@@ -30,7 +33,7 @@ form.onsubmit = (e) => {
   e.preventDefault();
   const name = form.elements.namedItem("item").value.trim();
   if (name) {
-    items.push({ name, done: false });
+    cart.add(name);
     form.reset();
     draw();
   }
