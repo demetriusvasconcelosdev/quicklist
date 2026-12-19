@@ -1,11 +1,15 @@
 import { add, remove, toggle } from "../domain/groceries.mjs";
 export function shopping(store) {
   let items = store.load();
+  let saved = true;
   function apply(change) {
     items = change(items);
-    store.save(items);
+    saved = store.save(items) !== false;
   }
   return {
+    get saved() {
+      return saved;
+    },
     get items() {
       return items;
     },
