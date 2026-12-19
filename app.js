@@ -3,11 +3,20 @@ import { browserStore } from "./src/infrastructure/storage.mjs";
 import { purchased } from "./src/domain/groceries.mjs";
 const form = document.querySelector("form"),
   list = document.querySelector("section");
-const cart = shopping(browserStore(localStorage));
+const cart = shopping(
+  browserStore({
+    getItem: (key) => window.localStorage.getItem(key),
+    setItem: (key, value) => window.localStorage.setItem(key, value),
+  }),
+);
 function draw() {
   const items = cart.items;
   document.querySelector("output").textContent =
-    purchased(items) + " de " + items.length + " comprados";
+    purchased(items) +
+    " de " +
+    items.length +
+    " comprados" +
+    (cart.saved ? "" : " • Alterações salvas apenas nesta aba");
   list.replaceChildren(
     ...items.map((item, i) => {
       const row = document.createElement("article");
